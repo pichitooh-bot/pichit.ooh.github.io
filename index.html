@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>โปรแกรมคำนวณไทยช่วยไทย 60:40</title>
+
+<style>
+body{
+    font-family:'Sarabun',sans-serif;
+    background:#f4f6f9;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:500px;
+    margin:auto;
+    background:#fff;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 0 15px rgba(0,0,0,0.1);
+}
+
+h1{
+    text-align:center;
+    color:#0066cc;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    font-size:18px;
+    margin:10px 0;
+    border:1px solid #ccc;
+    border-radius:8px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    font-size:18px;
+    background:#0066cc;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#004d99;
+}
+
+.result{
+    margin-top:20px;
+    padding:15px;
+    background:#eef6ff;
+    border-radius:10px;
+}
+
+.history{
+    margin-top:20px;
+}
+
+.history-item{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>คำนวณไทยช่วยไทย 60:40</h1>
+
+<label>ยอดเงินรวม (บาท)</label>
+<input type="number" id="amount" placeholder="กรอกยอดเงิน">
+
+<button onclick="calculate()">คำนวณ</button>
+
+<div class="result" id="result" style="display:none;">
+    <h3>ผลการคำนวณ</h3>
+    <p>รัฐจ่าย 60% = <span id="sixty"></span> บาท</p>
+    <p>G-Wallet 40% = <span id="forty"></span> บาท</p>
+</div>
+
+<div class="history">
+    <h3>ประวัติการคำนวณ</h3>
+    <div id="historyList"></div>
+    <button style="background:red;margin-top:10px;"
+            onclick="clearHistory()">
+            ล้างประวัติ
+    </button>
+</div>
+
+</div>
+
+<script>
+
+loadHistory();
+
+function calculate(){
+
+    let amount =
+        parseFloat(document.getElementById("amount").value);
+
+    if(isNaN(amount) || amount<=0){
+        alert("กรุณากรอกจำนวนเงิน");
+        return;
+    }
+
+    let sixty = amount * 0.60;
+    let forty = amount * 0.40;
+
+    document.getElementById("result").style.display="block";
+
+    document.getElementById("sixty").innerText =
+        sixty.toLocaleString('th-TH',{minimumFractionDigits:2});
+
+    document.getElementById("forty").innerText =
+        forty.toLocaleString('th-TH',{minimumFractionDigits:2});
+
+    let record = {
+        amount: amount,
+        sixty: sixty,
+        forty: forty,
+        date: new Date().toLocaleString('th-TH')
+    };
+
+    let history =
+        JSON.parse(localStorage.getItem("thai6040")) || [];
+
+    history.unshift(record);
+
+    localStorage.setItem(
+        "thai6040",
+        JSON.stringify(history)
+    );
+
+    loadHistory();
+}
+
+function loadHistory(){
+
+    let history =
+        JSON.parse(localStorage.getItem("thai6040")) || [];
+
+    let html = "";
+
+    history.forEach(item => {
+        html += `
+        <div class="history-item">
+            <strong>${item.date}</strong><br>
+            ยอดรวม ${item.amount.toLocaleString()} บาท<br>
+            60% = ${item.sixty.toLocaleString()} บาท<br>
+            40% = ${item.forty.toLocaleString()} บาท
+        </div>`;
+    });
+
+    document.getElementById("historyList").innerHTML = html;
+}
+
+function clearHistory(){
+    localStorage.removeItem("thai6040");
+    loadHistory();
+}
+
+</script>
+
+</body>
+</html>
